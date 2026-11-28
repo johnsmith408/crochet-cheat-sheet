@@ -98,7 +98,7 @@ const updateBar = () => bar.classList.toggle('show', !heroVisible && !finalVisib
 new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting || e.boundingClientRect.top > 0; updateBar(); }).observe(heroForm);
 new IntersectionObserver(([e]) => { finalVisible = e.isIntersecting; updateBar(); }).observe(finalSec);
 
-// ---------- Slide-in coupon (shows at 40% scroll or exit intent, once per visitor) ----------
+// ---------- Slide-in coupon (opens by itself after 2.5s; closing shrinks it to a tab) ----------
 const coupon = document.getElementById('coupon');
 const tab = document.getElementById('coupon-tab');
 function openCoupon() {
@@ -112,16 +112,8 @@ function closePopup() {
   document.body.classList.remove('coupon-on');
   setTimeout(() => { coupon.hidden = true; if (!store.get('cc_joined')) tab.hidden = false; updateBar(); }, 400);
 }
-function autoOpen() {
-  if (store.get('cc_coupon_seen') || store.get('cc_joined')) return;
-  store.set('cc_coupon_seen', '1'); openCoupon();
-}
-window.addEventListener('scroll', () => {
-  const pct = scrollY / (document.documentElement.scrollHeight - innerHeight);
-  if (pct > 0.4) autoOpen();
-}, { passive: true });
-document.addEventListener('mouseout', e => { if (!e.relatedTarget && e.clientY < 10) autoOpen(); });
+// Open automatically shortly after the page loads (every visit, until they sign up)
+setTimeout(openCoupon, 2500);
 document.getElementById('coupon-close').addEventListener('click', closePopup);
 tab.addEventListener('click', openCoupon);
-if (store.get('cc_coupon_seen') && !store.get('cc_joined')) tab.hidden = false;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { lb.hidden = true; if (coupon.classList.contains('open')) closePopup(); } });
